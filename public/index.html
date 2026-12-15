@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Update & Download Center</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body {
+            background: #0a0e17;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .card {
+            background: #131a2a;
+            border: 1px solid #00ff9944;
+            box-shadow: 0 0 25px rgba(0, 255, 153, 0.15);
+            border-radius: 20px;
+            padding: 30px 20px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .app-icon {
+            width: 100px;
+            height: 100px;
+            border-radius: 22px;
+            object-fit: cover;
+            border: 2px solid #00ff99;
+            margin-bottom: 15px;
+            background: #1e293b;
+        }
+        h1 { font-size: 24px; color: #ffffff; margin-bottom: 8px; }
+        .version-badge {
+            display: inline-block;
+            background: rgba(0, 229, 255, 0.15);
+            color: #00e5ff;
+            border: 1px solid #00e5ff;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+        .download-btn {
+            display: block;
+            width: 100%;
+            background: linear-gradient(45deg, #00ff99, #00e5ff);
+            color: #050811;
+            font-size: 18px;
+            font-weight: bold;
+            text-decoration: none;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 255, 153, 0.3);
+            transition: transform 0.2s;
+            margin-bottom: 20px;
+        }
+        .download-btn:active { transform: scale(0.97); }
+        .social-links {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        .social-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .yt-btn { background: #ff0000; }
+        .ig-btn { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+
+        .api-box {
+            margin-top: 20px;
+            background: #0d1320;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #94a3b8;
+            word-break: break-all;
+            border: 1px dashed #334155;
+        }
+
+        .admin-footer {
+            margin-top: auto;
+            padding-top: 40px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+        }
+        .admin-toggle-btn {
+            background: #1e293b;
+            color: #94a3b8;
+            border: 1px solid #334155;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .admin-panel {
+            display: none;
+            background: #131a2a;
+            border: 1px solid #00e5ff55;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 15px;
+            text-align: left;
+        }
+        .admin-panel h3 { color: #00e5ff; margin-bottom: 15px; text-align: center; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 5px; }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #0a0e17;
+            color: white;
+            font-size: 14px;
+        }
+        .save-btn {
+            width: 100%;
+            padding: 12px;
+            background: #00ff99;
+            color: #000;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <img id="appIcon" class="app-icon" src="https://cdn-icons-png.flaticon.com/512/226/226770.png" alt="App Icon">
+        <h1 id="appName">Loading...</h1>
+        <div class="version-badge">Version: <span id="appVersion">1.0.0</span></div>
+
+        <a id="downloadBtn" href="#" class="download-btn" download>⬇ DOWNLOAD APK</a>
+
+        <div class="social-links">
+            <a id="ytLink" href="#" target="_blank" class="social-btn yt-btn">▶ YouTube</a>
+            <a id="igLink" href="#" target="_blank" class="social-btn ig-btn">📸 Instagram</a>
+        </div>
+
+        <div class="api-box">
+            <strong>Update Check API URL:</strong><br>
+            <span id="apiUrlText"></span>
+        </div>
+    </div>
+
+    <div class="admin-footer">
+        <button class="admin-toggle-btn" onclick="openAdmin()">⚙️ Admin Panel</button>
+
+        <div id="adminPanel" class="admin-panel">
+            <h3>🔒 Admin Settings</h3>
+            <div class="form-group">
+                <label>एप्लीकेशन का नाम (App Name):</label>
+                <input type="text" id="inputAppName" placeholder="उदाहरण: AI Sheru">
+            </div>
+            <div class="form-group">
+                <label>नया वर्जन (Version):</label>
+                <input type="text" id="inputVersion" placeholder="उदाहरण: 1.0.5">
+            </div>
+            <div class="form-group">
+                <label>एप्लीकेशन आइकॉन चुनें (App Icon):</label>
+                <input type="file" id="inputIconFile" accept="image/*">
+            </div>
+            <div class="form-group">
+                <label>APK फाइल अपलोड करें (Direct File):</label>
+                <input type="file" id="inputApkFile" accept=".apk">
+            </div>
+            <div class="form-group">
+                <label>या डायरेक्ट APK लिंक डालें (Optional):</label>
+                <input type="text" id="inputDirectLink" placeholder="https://...">
+            </div>
+            <div class="form-group">
+                <label>YouTube चैनल लिंक:</label>
+                <input type="text" id="inputYt" placeholder="https://youtube.com/@...">
+            </div>
+            <div class="form-group">
+                <label>Instagram लिंक:</label>
+                <input type="text" id="inputIg" placeholder="https://instagram.com/...">
+            </div>
+            <button class="save-btn" onclick="saveSettings()">✅ अपडेट सेव करें</button>
+        </div>
+    </div>
+
+    <script>
+        let adminPassword = "";
+
+        async function loadData() {
+            document.getElementById('apiUrlText').innerText = window.location.origin + '/api/version';
+            try {
+                const res = await fetch('/api/version');
+                const data = await res.json();
+
+                document.getElementById('appName').innerText = data.appName;
+                document.getElementById('appVersion').innerText = data.version;
+                document.getElementById('appIcon').src = data.iconUrl;
+                document.getElementById('ytLink').href = data.youtubeUrl || '#';
+                document.getElementById('igLink').href = data.instagramUrl || '#';
+
+                const dlBtn = document.getElementById('downloadBtn');
+                if (data.downloadUrl) {
+                    dlBtn.href = data.downloadUrl;
+                    dlBtn.innerText = "⬇ DOWNLOAD APK (v" + data.version + ")";
+                } else {
+                    dlBtn.href = "#";
+                    dlBtn.innerText = "APK अभी अपलोड नहीं है";
+                }
+
+                document.getElementById('inputAppName').value = data.appName;
+                document.getElementById('inputVersion').value = data.version;
+                document.getElementById('inputYt').value = data.youtubeUrl;
+                document.getElementById('inputIg').value = data.instagramUrl;
+            } catch (err) {
+                console.error("Error loading data:", err);
+            }
+        }
+
+        function openAdmin() {
+            const panel = document.getElementById('adminPanel');
+            if (panel.style.display === 'block') {
+                panel.style.display = 'none';
+                return;
+            }
+            const pass = prompt("एडमिन पासवर्ड डालें:");
+            if (pass === "8409821498") {
+                adminPassword = pass;
+                panel.style.display = 'block';
+                panel.scrollIntoView({ behavior: 'smooth' });
+            } else if (pass !== null) {
+                alert("❌ गलत पासवर्ड!");
+            }
+        }
+
+        async function saveSettings() {
+            const btn = document.querySelector('.save-btn');
+            btn.innerText = "अपलोड हो रहा है... कृपया रुकें";
+            btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('password', adminPassword);
+            formData.append('appName', document.getElementById('inputAppName').value);
+            formData.append('version', document.getElementById('inputVersion').value);
+            formData.append('youtubeUrl', document.getElementById('inputYt').value);
+            formData.append('instagramUrl', document.getElementById('inputIg').value);
+            formData.append('directApkLink', document.getElementById('inputDirectLink').value);
+
+            const apkFile = document.getElementById('inputApkFile').files[0];
+            if (apkFile) formData.append('apkFile', apkFile);
+
+            const iconFile = document.getElementById('inputIconFile').files[0];
+            if (iconFile) formData.append('iconFile', iconFile);
+
+            try {
+                const res = await fetch('/api/update', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await res.json();
+                if (result.status === "success") {
+                    alert("✅ " + result.message);
+                    loadData();
+                } else {
+                    alert("❌ " + result.message);
+                }
+            } catch (err) {
+                alert("❌ सर्वर एरर! कनेक्शन चेक करें।");
+            } finally {
+                btn.innerText = "✅ अपडेट सेव करें";
+                btn.disabled = false;
+            }
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
