@@ -41,7 +41,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({
     storage,
-    limits: { fileSize: 100 * 1024 * 1024 }
+    limits: { fileSize: 350 * 1024 * 1024 }
 });
 
 app.get('/api/version', (req, res) => {

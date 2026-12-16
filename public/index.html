@@ -11,7 +11,7 @@
         body { background: #050505; color: #ffffff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px 15px; overflow-x: hidden; position: relative; }
         #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
         .card-wrapper { perspective: 1000px; width: 100%; max-width: 420px; z-index: 2; margin-top: 15px; }
-        .card { background: rgba(12, 16, 28, 0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1.5px solid rgba(0, 255, 136, 0.45); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 30px rgba(0, 255, 136, 0.2), inset 0 0 20px rgba(0, 229, 255, 0.1); border-radius: 26px; padding: 28px 22px; text-align: center; transform-style: preserve-3d; position: relative; overflow: hidden; }
+        .card { background: rgba(12, 16, 28, 0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1.5px solid rgba(0, 255, 136, 0.45); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 30px rgba(0, 255, 136, 0.2); border-radius: 26px; padding: 28px 22px; text-align: center; position: relative; overflow: hidden; }
         .status-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(0, 255, 136, 0.12); border: 1px solid #00ff88; color: #00ff88; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; padding: 4px 12px; border-radius: 50px; margin-bottom: 18px; text-transform: uppercase; }
         .dot { width: 7px; height: 7px; background: #00ff88; border-radius: 50%; box-shadow: 0 0 8px #00ff88; animation: blink 1.2s infinite; }
         @keyframes blink { 50% { opacity: 0.2; } }
@@ -31,12 +31,19 @@
         .api-box strong { color: #00e5ff; }
         .admin-footer { margin-top: auto; padding-top: 35px; width: 100%; max-width: 420px; text-align: center; z-index: 2; }
         .admin-toggle-btn { background: rgba(15, 23, 42, 0.85); color: #00e5ff; border: 1px solid rgba(0, 229, 255, 0.4); padding: 10px 22px; border-radius: 50px; cursor: pointer; font-size: 13px; font-weight: 600; }
-        .admin-panel { display: none; background: rgba(10, 14, 24, 0.94); backdrop-filter: blur(15px); border: 1.5px solid #00e5ff; border-radius: 20px; padding: 22px; margin-top: 15px; text-align: left; }
+        .admin-panel { display: none; background: rgba(10, 14, 24, 0.96); backdrop-filter: blur(15px); border: 1.5px solid #00e5ff; border-radius: 20px; padding: 22px; margin-top: 15px; text-align: left; }
         .admin-panel h3 { color: #00ff88; margin-bottom: 16px; text-align: center; font-size: 18px; }
         .form-group { margin-bottom: 13px; }
         .form-group label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 5px; font-weight: 600; }
         .form-group input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #050505; color: #00ff88; font-size: 14px; }
         .save-btn { width: 100%; padding: 13px; background: linear-gradient(90deg, #00ff88, #00e5ff); color: #050505; font-weight: 800; border: none; border-radius: 10px; cursor: pointer; margin-top: 10px; font-size: 15px; box-shadow: 0 4px 0 #009955; }
+        
+        /* Live Upload Progress Bar Styling */
+        .progress-wrapper { display: none; margin-top: 16px; background: #070b14; border: 1px solid #00e5ff55; border-radius: 12px; padding: 12px; }
+        .progress-header { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #00ff88; margin-bottom: 6px; }
+        .progress-bar-bg { width: 100%; height: 14px; background: #1e293b; border-radius: 10px; overflow: hidden; }
+        .progress-bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #00ff88, #00e5ff); transition: width 0.2s ease; }
+        .progress-details { margin-top: 6px; font-size: 12px; color: #cbd5e1; text-align: center; }
     </style>
 </head>
 <body>
@@ -68,7 +75,19 @@
             <div class="form-group"><label>3D Model (.glb) डायरेक्ट लिंक (Optional):</label><input type="text" id="inputGlbLink"></div>
             <div class="form-group"><label>YouTube चैनल लिंक:</label><input type="text" id="inputYt"></div>
             <div class="form-group"><label>Instagram लिंक:</label><input type="text" id="inputIg"></div>
-            <button class="save-btn" onclick="saveSettings()">✅ अपडेट सेव करें</button>
+            <button class="save-btn" id="saveBtn" onclick="saveSettings()">✅ अपडेट सेव करें</button>
+
+            <!-- Live Upload Progress Box -->
+            <div class="progress-wrapper" id="progressWrapper">
+                <div class="progress-header">
+                    <span id="progressStatus">अपलोड हो रहा है...</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-details" id="progressDetails">0 MB / 0 MB • बाकी: 0 MB</div>
+            </div>
         </div>
     </div>
     <script>
@@ -81,10 +100,8 @@
 
         const coreMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(2.4, 1), new THREE.MeshBasicMaterial({ color: 0x00ff88, wireframe: true, transparent: true, opacity: 0.35 }));
         scene.add(coreMesh);
-
         const innerMesh = new THREE.Mesh(new THREE.OctahedronGeometry(1.4, 0), new THREE.MeshBasicMaterial({ color: 0x00e5ff, wireframe: true, transparent: true, opacity: 0.5 }));
         scene.add(innerMesh);
-
         const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.04, 16, 100), new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.45 }));
         ringMesh.rotation.x = Math.PI / 3;
         scene.add(ringMesh);
@@ -146,13 +163,51 @@
             const panel = document.getElementById('adminPanel');
             if (panel.style.display === 'block') { panel.style.display = 'none'; return; }
             const pass = prompt("एडमिन पासवर्ड डालें:");
-            if (pass === "8409821498") { adminPassword = pass; panel.style.display = 'block'; panel.scrollIntoView({ behavior: 'smooth' }); }
-            else if (pass !== null) { alert("❌ गलत पासवर्ड!"); }
+            if (pass === "8409821498") {
+                adminPassword = pass;
+                panel.style.display = 'block';
+                panel.scrollIntoView({ behavior: 'smooth' });
+                if ("Notification" in window && Notification.permission === "default") {
+                    Notification.requestPermission();
+                }
+            } else if (pass !== null) {
+                alert("❌ गलत पासवर्ड!");
+            }
+        }
+
+        // मोबाइल नोटिफिकेशन बार (SMS Drawer) में लाइव अपडेट भेजने का फंक्शन
+        function sendStatusNotification(title, bodyText) {
+            if ("Notification" in window && Notification.permission === "granted") {
+                try {
+                    new Notification(title, {
+                        body: bodyText,
+                        tag: "apk-upload-progress",
+                        renotify: false,
+                        silent: true
+                    });
+                } catch (e) {}
+            }
         }
 
         async function saveSettings() {
-            const btn = document.querySelector('.save-btn');
-            btn.innerText = "अपलोड हो रहा है... कृपया रुकें"; btn.disabled = true;
+            if ("Notification" in window && Notification.permission === "default") {
+                await Notification.requestPermission();
+            }
+
+            const btn = document.getElementById('saveBtn');
+            const wrapper = document.getElementById('progressWrapper');
+            const fill = document.getElementById('progressFill');
+            const percentText = document.getElementById('progressPercent');
+            const detailsText = document.getElementById('progressDetails');
+            const statusText = document.getElementById('progressStatus');
+
+            btn.disabled = true;
+            btn.innerText = "अपलोड चालू है...";
+            wrapper.style.display = "block";
+            fill.style.width = "0%";
+            percentText.innerText = "0%";
+            statusText.innerText = "अपलोड शुरू हो रहा है...";
+
             const formData = new FormData();
             formData.append('password', adminPassword);
             formData.append('appName', document.getElementById('inputAppName').value);
@@ -161,18 +216,77 @@
             formData.append('instagramUrl', document.getElementById('inputIg').value);
             formData.append('directApkLink', document.getElementById('inputDirectLink').value);
             formData.append('glbUrl', document.getElementById('inputGlbLink').value);
+
             const apkFile = document.getElementById('inputApkFile').files[0];
             if (apkFile) formData.append('apkFile', apkFile);
             const iconFile = document.getElementById('inputIconFile').files[0];
             if (iconFile) formData.append('iconFile', iconFile);
-            try {
-                const res = await fetch('/api/update', { method: 'POST', body: formData });
-                const result = await res.json();
-                if (result.status === "success") { alert("✅ " + result.message); loadData(); }
-                else { alert("❌ " + result.message); }
-            } catch (err) { alert("❌ सर्वर एरर! कनेक्शन चेक करें।"); }
-            finally { btn.innerText = "✅ अपडेट सेव करें"; btn.disabled = false; }
+
+            const xhr = new XMLHttpRequest();
+            let lastNotifiedPercent = -5;
+
+            xhr.upload.onprogress = function(e) {
+                if (e.lengthComputable) {
+                    const percent = Math.round((e.loaded / e.total) * 100);
+                    const loadedMB = (e.loaded / (1024 * 1024)).toFixed(1);
+                    const totalMB = (e.total / (1024 * 1024)).toFixed(1);
+                    const remainingMB = ((e.total - e.loaded) / (1024 * 1024)).toFixed(1);
+
+                    fill.style.width = percent + "%";
+                    percentText.innerText = percent + "%";
+                    document.title = percent + "% अपलोड हो गया...";
+
+                    if (percent < 100) {
+                        statusText.innerText = "फाइल अपलोड हो रही है...";
+                        detailsText.innerText = loadedMB + " MB / " + totalMB + " MB • बाकी: " + remainingMB + " MB";
+                    } else {
+                        statusText.innerText = "सर्वर पर सेव हो रहा है (100%)...";
+                        detailsText.innerText = totalMB + " MB पूरा हुआ! प्रोसेसिंग जारी है...";
+                    }
+
+                    // हर 5% पर मोबाइल नोटिफिकेशन बार में अपडेट भेजें
+                    if (percent - lastNotifiedPercent >= 5 || percent === 100) {
+                        lastNotifiedPercent = percent;
+                        sendStatusNotification(
+                            "APK अपलोड: " + percent + "% पूरा",
+                            loadedMB + " MB / " + totalMB + " MB अपलोड हुआ (बाकी: " + remainingMB + " MB)"
+                        );
+                    }
+                }
+            };
+
+            xhr.onload = function() {
+                btn.disabled = false;
+                btn.innerText = "✅ अपडेट सेव करें";
+                document.title = "3D App Update & Download Hub";
+                try {
+                    const result = JSON.parse(xhr.responseText);
+                    if (xhr.status === 200 && result.status === "success") {
+                        statusText.innerText = "✅ अपलोड पूरा हुआ!";
+                        sendStatusNotification("✅ APK अपलोड पूरा!", "आपकी फाइल सफलतापूर्वक लाइव हो गई है।");
+                        alert("✅ " + result.message);
+                        loadData();
+                    } else {
+                        statusText.innerText = "❌ फेल हो गया";
+                        alert("❌ " + (result.message || "अपलोड फेल!"));
+                    }
+                } catch (err) {
+                    alert("❌ सर्वर से गलत जवाब मिला (फाइल बहुत बड़ी हो सकती है)।");
+                }
+            };
+
+            xhr.onerror = function() {
+                btn.disabled = false;
+                btn.innerText = "✅ अपडेट सेव करें";
+                statusText.innerText = "❌ नेटवर्क एरर";
+                sendStatusNotification("❌ अपलोड रुक गया", "इंटरनेट या सर्वर कनेक्शन टूट गया।");
+                alert("❌ सर्वर एरर! कनेक्शन चेक करें या फाइल साइज देखें।");
+            };
+
+            xhr.open('POST', '/api/update', true);
+            xhr.send(formData);
         }
+
         loadData();
     </script>
 </body>
